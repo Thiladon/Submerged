@@ -9,6 +9,16 @@ namespace Submerged.Map.Patches;
 [HarmonyPatch]
 public static class AddSubmergedComponentsPatches
 {
+    // Since 2026.9.29, ShipStatus.Awake instantiates socialMediumFeedSystemPrefab, which the Submerged prefab does not have
+    [HarmonyPatch(typeof(ShipStatus), nameof(ShipStatus.Awake))]
+    [HarmonyPrefix]
+    public static void CopySocialMediumFeedSystemPrefabPatch(ShipStatus __instance)
+    {
+        if (!__instance.IsSubmerged() || __instance.socialMediumFeedSystemPrefab) return;
+
+        __instance.socialMediumFeedSystemPrefab = MapLoader.Skeld.socialMediumFeedSystemPrefab;
+    }
+
     [HarmonyPatch(typeof(ShipStatus), nameof(ShipStatus.Awake))]
     [HarmonyPostfix]
     public static void AddShipStatusComponentPatch(ShipStatus __instance)
